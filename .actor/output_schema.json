@@ -1,0 +1,21 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "API Changelog & Breaking-Change Monitor Output",
+  "properties": {
+    "summary": {
+      "type": "string",
+      "title": "Run Summary JSON",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/SUMMARY"
+    },
+    "markdownReport": {
+      "type": "string",
+      "title": "Human & Agent Markdown Digest",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/REPORT.md"
+    },
+    "findings": {
+      "type": "string",
+      "title": "Structured Change Findings Dataset",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    }
+  }
+}

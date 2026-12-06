@@ -1,0 +1,33 @@
+{
+  "pricingModel": "PAY_PER_EVENT",
+  "notes": "Configure these exact event identifiers in Apify Console -> Actor -> Monetization -> Pay-per-event before publishing.",
+  "events": {
+    "apify-actor-start": {
+      "title": "Actor Run Start",
+      "description": "Charged once when an Actor run starts.",
+      "recommendedPriceUsd": 0.005
+    },
+    "openapi-spec-diff": {
+      "title": "OpenAPI Semantic Diff",
+      "description": "Charged once per OpenAPI/Swagger specification parsed and semantically diffed.",
+      "recommendedPriceUsd": 0.01
+    },
+    "changelog-target-checked": {
+      "title": "Changelog Feed Checked",
+      "description": "Charged once per RSS/Atom, GitHub Releases, or HTML changelog URL checked.",
+      "recommendedPriceUsd": 0.005
+    },
+    "breaking-change-alert": {
+      "title": "High-Severity Breaking or Security Finding",
+      "description": "Charged once per newly detected BREAKING or SECURITY finding pushed to the dataset.",
+      "recommendedPriceUsd": 0.002
+    }
+  },
+  "unitEconomicsEstimate": {
+    "memoryMbytes": 256,
+    "typicalRunSeconds": 3.0,
+    "estimatedPlatformCostUsd": 0.00025,
+    "sampleRunRevenue5TargetsUsd": 0.044,
+    "estimatedNetCreatorMarginPct": 78.5
+  }
+}

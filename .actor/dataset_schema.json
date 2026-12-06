@@ -1,0 +1,51 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "type": "object",
+    "properties": {
+      "targetName": { "type": "string" },
+      "sourceType": { "type": "string" },
+      "sourceUrl": { "type": "string" },
+      "severity": { "type": "string" },
+      "changeCode": { "type": "string" },
+      "pathOrId": { "type": "string" },
+      "title": { "type": "string" },
+      "summary": { "type": "string" },
+      "matchedSignals": { "type": "array", "items": { "type": "string" } },
+      "publishedAt": { "type": "string" },
+      "link": { "type": "string" },
+      "isNew": { "type": "boolean" },
+      "detectedAt": { "type": "string" }
+    }
+  },
+  "views": {
+    "overview": {
+      "title": "Change Findings",
+      "transformation": {
+        "fields": [
+          "targetName",
+          "severity",
+          "changeCode",
+          "pathOrId",
+          "title",
+          "publishedAt",
+          "isNew",
+          "link"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "targetName": { "label": "Target", "format": "text" },
+          "severity": { "label": "Severity", "format": "text" },
+          "changeCode": { "label": "Rule / Code", "format": "text" },
+          "pathOrId": { "label": "Endpoint / ID", "format": "text" },
+          "title": { "label": "Title", "format": "text" },
+          "publishedAt": { "label": "Published", "format": "text" },
+          "isNew": { "label": "New", "format": "boolean" },
+          "link": { "label": "Reference", "format": "link" }
+        }
+      }
+    }
+  }
+}

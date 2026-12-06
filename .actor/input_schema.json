@@ -1,0 +1,112 @@
+{
+  "title": "API Changelog & Breaking-Change Monitor Input",
+  "description": "Configure one or more public OpenAPI specs, GitHub Release feeds, RSS/Atom feeds, or HTML changelog URLs to monitor for breaking changes, deprecations, and security advisories.",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "targets": {
+      "title": "Monitored API Targets",
+      "type": "array",
+      "description": "List of public API documentation specs or changelog endpoints to inspect. Each item requires 'name' and 'url' (or inline 'currentDocument' for direct spec comparison).",
+      "editor": "json",
+      "prefill": [
+        {
+          "name": "Stripe API Changelog",
+          "sourceType": "rss_atom",
+          "url": "https://docs.stripe.com/changelog.rss"
+        },
+        {
+          "name": "Petstore OpenAPI Spec",
+          "sourceType": "openapi",
+          "url": "https://petstore3.swagger.io/api/v3/openapi.json"
+        }
+      ],
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Human-readable identifier for this API or service."
+          },
+          "sourceType": {
+            "type": "string",
+            "enum": ["auto", "openapi", "rss_atom", "github_releases", "html_changelog"],
+            "default": "auto",
+            "description": "Source parser type. Use 'auto' to infer from URL, Content-Type, and payload."
+          },
+          "url": {
+            "type": "string",
+            "description": "Public HTTPS URL of the OpenAPI JSON spec, RSS/Atom feed, GitHub releases endpoint, or changelog page."
+          },
+          "baselineUrl": {
+            "type": "string",
+            "description": "Optional public HTTPS URL of a previous OpenAPI spec version to compare directly against 'url'."
+          },
+          "baselineDocument": {
+            "type": "object",
+            "description": "Optional inline previous OpenAPI/Swagger JSON object for stateless direct comparison."
+          },
+          "currentDocument": {
+            "type": "object",
+            "description": "Optional inline current OpenAPI/Swagger JSON object for stateless direct comparison."
+          },
+          "keywords": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Optional case-insensitive keywords to highlight or filter changelog entries."
+          }
+        },
+        "required": ["name"]
+      }
+    },
+    "compareMode": {
+      "title": "Comparison Mode",
+      "type": "string",
+      "description": "How snapshots are compared across runs. 'stateful_kv_store' stores fingerprints in a named Apify Key-Value Store and reports only new changes on subsequent runs.",
+      "enum": ["stateful_kv_store", "baseline_diff", "latest_entries"],
+      "default": "stateful_kv_store",
+      "editor": "select"
+    },
+    "stateStoreName": {
+      "title": "Named Key-Value Store for Snapshots",
+      "type": "string",
+      "description": "Named Key-Value Store used when compareMode is 'stateful_kv_store'. Leave default to persist baselines across scheduled runs.",
+      "default": "api-changelog-monitor-state",
+      "editor": "textfield"
+    },
+    "severityFilter": {
+      "title": "Included Severities",
+      "type": "array",
+      "description": "Only emit findings matching these severity levels.",
+      "items": {
+        "type": "string",
+        "enum": ["BREAKING", "SECURITY", "DEPRECATION", "CHANGED", "ADDED"]
+      },
+      "default": ["BREAKING", "SECURITY", "DEPRECATION", "CHANGED", "ADDED"],
+      "editor": "stringList"
+    },
+    "maxEntriesPerTarget": {
+      "title": "Max Entries Per Target",
+      "type": "integer",
+      "description": "Maximum number of changelog entries or diff findings emitted per target.",
+      "minimum": 1,
+      "maximum": 200,
+      "default": 25
+    },
+    "requestTimeoutSec": {
+      "title": "HTTP Timeout (Seconds)",
+      "type": "integer",
+      "description": "Per-request HTTP timeout in seconds.",
+      "minimum": 3,
+      "maximum": 60,
+      "default": 20
+    },
+    "failOnBreaking": {
+      "title": "Fail Run On Breaking Changes (CI Gate)",
+      "type": "boolean",
+      "description": "When enabled, marks the Actor run as failed if any BREAKING change is detected (useful for CI/CD pipelines).",
+      "default": false
+    }
+  },
+  "required": ["targets"]
+}

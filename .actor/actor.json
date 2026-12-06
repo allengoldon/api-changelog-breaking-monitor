@@ -1,0 +1,19 @@
+{
+  "actorSpecification": 1,
+  "name": "api-changelog-breaking-monitor",
+  "title": "API Changelog & Breaking-Change Monitor (OpenAPI + Releases + MCP)",
+  "description": "Monitor public OpenAPI/Swagger specifications, GitHub Releases, RSS/Atom feeds, and HTML API changelogs for breaking changes, deprecations, and security advisories. Outputs structured JSON diffs ready for CI/CD, n8n, and AI Agent MCP workflows.",
+  "version": "1.0",
+  "buildTag": "latest",
+  "meta": {
+    "templateId": "python-start"
+  },
+  "dockerfile": "../Dockerfile",
+  "readme": "../README.md",
+  "input": "./input_schema.json",
+  "output": "./output_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  },
+  "defaultMemoryMbytes": 256
+}
