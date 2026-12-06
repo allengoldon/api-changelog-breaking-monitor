@@ -20,44 +20,7 @@
           "sourceType": "openapi",
           "url": "https://petstore3.swagger.io/api/v3/openapi.json"
         }
-      ],
-      "items": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "description": "Human-readable identifier for this API or service."
-          },
-          "sourceType": {
-            "type": "string",
-            "enum": ["auto", "openapi", "rss_atom", "github_releases", "html_changelog"],
-            "default": "auto",
-            "description": "Source parser type. Use 'auto' to infer from URL, Content-Type, and payload."
-          },
-          "url": {
-            "type": "string",
-            "description": "Public HTTPS URL of the OpenAPI JSON spec, RSS/Atom feed, GitHub releases endpoint, or changelog page."
-          },
-          "baselineUrl": {
-            "type": "string",
-            "description": "Optional public HTTPS URL of a previous OpenAPI spec version to compare directly against 'url'."
-          },
-          "baselineDocument": {
-            "type": "object",
-            "description": "Optional inline previous OpenAPI/Swagger JSON object for stateless direct comparison."
-          },
-          "currentDocument": {
-            "type": "object",
-            "description": "Optional inline current OpenAPI/Swagger JSON object for stateless direct comparison."
-          },
-          "keywords": {
-            "type": "array",
-            "items": { "type": "string" },
-            "description": "Optional case-insensitive keywords to highlight or filter changelog entries."
-          }
-        },
-        "required": ["name"]
-      }
+      ]
     },
     "compareMode": {
       "title": "Comparison Mode",
@@ -77,11 +40,7 @@
     "severityFilter": {
       "title": "Included Severities",
       "type": "array",
-      "description": "Only emit findings matching these severity levels.",
-      "items": {
-        "type": "string",
-        "enum": ["BREAKING", "SECURITY", "DEPRECATION", "CHANGED", "ADDED"]
-      },
+      "description": "Only emit findings matching these severity levels (BREAKING, SECURITY, DEPRECATION, CHANGED, ADDED).",
       "default": ["BREAKING", "SECURITY", "DEPRECATION", "CHANGED", "ADDED"],
       "editor": "stringList"
     },

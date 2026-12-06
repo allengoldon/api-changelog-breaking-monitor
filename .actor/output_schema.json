@@ -1,6 +1,7 @@
 {
   "actorOutputSchemaVersion": 1,
   "title": "API Changelog & Breaking-Change Monitor Output",
+  "type": "object",
   "properties": {
     "summary": {
       "type": "string",
