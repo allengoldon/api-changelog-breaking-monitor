@@ -11,9 +11,14 @@
       "editor": "json",
       "prefill": [
         {
-          "name": "Stripe API Changelog",
+          "name": "GitHub Official Changelog",
           "sourceType": "rss_atom",
-          "url": "https://docs.stripe.com/changelog.rss"
+          "url": "https://github.blog/changelog/feed/"
+        },
+        {
+          "name": "FastAPI GitHub Releases",
+          "sourceType": "github_releases",
+          "url": "https://api.github.com/repos/fastapi/fastapi/releases"
         },
         {
           "name": "Petstore OpenAPI Spec",
