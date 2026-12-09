@@ -98,10 +98,20 @@ def main() -> int:
     parser.add_argument("--state-file", type=str, default=None, help="Optional JSON state file for stateful diffing")
     parser.add_argument("--markdown", action="store_true", help="Print Markdown digest instead of JSON")
     parser.add_argument("--allow-private-urls", action="store_true", help="Allow localhost URLs for local testing")
+    parser.add_argument("--mcp", action="store_true", help="Run as a JSON-RPC 2.0 stdio MCP server")
     args = parser.parse_args()
 
+    if args.mcp:
+        from .mcp_server import serve_stdio
+
+        return serve_stdio()
     if args.input:
         return asyncio.run(run_local_cli(args))
+    try:
+        import apify  # noqa: F401  # type: ignore[import-not-found]
+    except ImportError:
+        parser.print_help()
+        return 2
     return asyncio.run(run_apify_actor())
 
 

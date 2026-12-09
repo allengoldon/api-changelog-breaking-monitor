@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "api-changelog-breaking-monitor"
+version = "0.1.0"
+description = "Semantic OpenAPI/Swagger AST diff, GitHub Releases, RSS/Atom & HTML changelog monitor with JSON-RPC 2.0 MCP server and Apify PPE support."
+readme = "README.md"
+requires-python = ">=3.9"
+license = {text = "MIT"}
+authors = [{name = "DevPulse Labs"}]
+keywords = ["mcp", "model-context-protocol", "openapi", "swagger", "changelog", "apify"]
+dependencies = []
+
+[project.optional-dependencies]
+apify = ["apify>=2.0.0,<5.0.0"]
+
+[project.urls]
+Homepage = "https://apify.com/devpulse_labs/api-changelog-breaking-monitor"
+Repository = "https://github.com/allengoldon/api-changelog-breaking-monitor"
+
+[project.scripts]
+api-changelog-breaking-monitor = "src.main:main"
+api-changelog-breaking-monitor-mcp = "src.mcp_server:serve_stdio"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["src*"]
