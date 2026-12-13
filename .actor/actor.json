@@ -15,5 +15,13 @@
   "storages": {
     "dataset": "./dataset_schema.json"
   },
-  "defaultMemoryMbytes": 256
+  "defaultMemoryMbytes": 256,
+  "seoTitle": "OpenAPI Diff & API Breaking-Change Monitor MCP",
+  "seoDescription": "Zero-config OpenAPI 3.x, Swagger, GitHub Releases, and RSS API changelog monitor MCP. Detects breaking changes with ETag/304 caching and CI/CD alerts.",
+  "categories": [
+    "MCP_SERVER",
+    "DEVELOPER_TOOLS",
+    "AUTOMATION",
+    "AI"
+  ]
 }

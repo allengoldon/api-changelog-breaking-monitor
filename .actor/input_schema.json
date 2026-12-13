@@ -31,23 +31,42 @@
       "title": "Comparison Mode",
       "type": "string",
       "description": "How snapshots are compared across runs. 'stateful_kv_store' stores fingerprints in a named Apify Key-Value Store and reports only new changes on subsequent runs.",
-      "enum": ["stateful_kv_store", "baseline_diff", "latest_entries"],
+      "enum": [
+        "stateful_kv_store",
+        "baseline_diff",
+        "latest_entries"
+      ],
       "default": "stateful_kv_store",
-      "editor": "select"
+      "editor": "select",
+      "prefill": "stateful_kv_store"
     },
     "stateStoreName": {
       "title": "Named Key-Value Store for Snapshots",
       "type": "string",
       "description": "Named Key-Value Store used when compareMode is 'stateful_kv_store'. Leave default to persist baselines across scheduled runs.",
       "default": "api-changelog-monitor-state",
-      "editor": "textfield"
+      "editor": "textfield",
+      "prefill": "api-changelog-monitor-state"
     },
     "severityFilter": {
       "title": "Included Severities",
       "type": "array",
       "description": "Only emit findings matching these severity levels (BREAKING, SECURITY, DEPRECATION, CHANGED, ADDED).",
-      "default": ["BREAKING", "SECURITY", "DEPRECATION", "CHANGED", "ADDED"],
-      "editor": "stringList"
+      "default": [
+        "BREAKING",
+        "SECURITY",
+        "DEPRECATION",
+        "CHANGED",
+        "ADDED"
+      ],
+      "editor": "stringList",
+      "prefill": [
+        "BREAKING",
+        "SECURITY",
+        "DEPRECATION",
+        "CHANGED",
+        "ADDED"
+      ]
     },
     "maxEntriesPerTarget": {
       "title": "Max Entries Per Target",
@@ -55,7 +74,9 @@
       "description": "Maximum number of changelog entries or diff findings emitted per target.",
       "minimum": 1,
       "maximum": 200,
-      "default": 25
+      "default": 25,
+      "editor": "number",
+      "prefill": 25
     },
     "requestTimeoutSec": {
       "title": "HTTP Timeout (Seconds)",
@@ -63,14 +84,19 @@
       "description": "Per-request HTTP timeout in seconds.",
       "minimum": 3,
       "maximum": 60,
-      "default": 20
+      "default": 20,
+      "editor": "number",
+      "prefill": 20
     },
     "failOnBreaking": {
       "title": "Fail Run On Breaking Changes (CI Gate)",
       "type": "boolean",
       "description": "When enabled, marks the Actor run as failed if any BREAKING change is detected (useful for CI/CD pipelines).",
-      "default": false
+      "default": false,
+      "editor": "checkbox"
     }
   },
-  "required": ["targets"]
+  "required": [
+    "targets"
+  ]
 }
