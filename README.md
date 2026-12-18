@@ -1,5 +1,7 @@
 # API Changelog & Breaking-Change Monitor (OpenAPI + Releases + MCP)
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-allengoldon-api-changelog-breaking-monitor-b75dd2bf/badge.svg)](https://www.tensorblock.co/mcp/servers/github-allengoldon-api-changelog-breaking-monitor-b75dd2bf)
+
 **Quick Try (Zero-Clone):** `uvx --from git+https://github.com/allengoldon/api-changelog-breaking-monitor api-changelog-breaking-monitor --mcp` *(or `pip install git+https://github.com/allengoldon/api-changelog-breaking-monitor`)*
 
 Stop finding out about third-party API breaking changes in production.
