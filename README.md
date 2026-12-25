@@ -1,28 +1,127 @@
 # API Changelog & Breaking-Change Monitor (OpenAPI + Releases + MCP)
 
-Stop finding out about third-party API breaking changes in production.
+**Catch breaking changes across public OpenAPI 3.x / Swagger 2.0 specs, GitHub Releases, and RSS/Atom changelogs with ETag/304 caching and CI/CD alerts before production breaks — zero headless browser, zero API keys.**
 
-> **Run 24×7 Hosted or Upgrade Your Workflow:**
-> - **Run Hosted on Apify Store / Cloud MCP:** [Apify Store (`devpulse_labs/api-changelog-breaking-monitor`)](https://apify.com/devpulse_labs/api-changelog-breaking-monitor) · [One-Click Hosted MCP (`mcp.apify.com`)](https://mcp.apify.com/?actors=devpulse_labs/api-changelog-breaking-monitor) · [GitHub Source](https://github.com/allengoldon/api-changelog-breaking-monitor)
-> - **Need White-Label OpenAPI Diff, Slack/Webhook Ops Alerts & VS Code/Cursor Diagnostics?** → [**OpsGuard Automation Pack ($29–$79)**](https://havsoul.gumroad.com/l/opsguard-automation-pack) · [**Workspace Guardian Pro ($29/$59)**](https://havsoul.gumroad.com/l/devpulse-mcp-openapi-guardian-pro) · [**Live White-Label Dossier Preview**](https://allengoldon.github.io/previews/devsecops-compliance-dossier.html)
-> - **Get All 10+ Engineering, GEO, DevSecOps & MCP Kits (Save 60%+):** → [**DevPulse All-Access Bundle ($99 Solo / $149 Team)**](https://havsoul.gumroad.com/l/devpulse-all-access-bundle)
-> - **Enforce Automated GitHub CI/CD PR Blocking Gates:** → [**DevPulse AI-Ready PR Gate (GitHub Marketplace)**](https://github.com/marketplace/actions/devpulse-ai-ready-pr-gate) · [Free OpenAPI Diff Studio](https://allengoldon.github.io/openapi-diff-studio/)
+| ☁️ Try Hosted Cloud MCP (24×7) | ⚡ Run Zero-Install via `uvx` | 📄 White-Label Dossier & Commercial Kit |
+| --- | --- | --- |
+| [**Launch on Apify Cloud MCP →**](https://mcp.apify.com/?actors=devpulse_labs/api-changelog-breaking-monitor)<br>[Apify Store (`devpulse_labs`)](https://apify.com/devpulse_labs/api-changelog-breaking-monitor) | [**Copy `.vscode/mcp.json` & `uvx` →**](#quick-start-zero-install-uvx--ide-mcp-setup)<br>[GitHub Source](https://github.com/allengoldon/api-changelog-breaking-monitor) | [**Preview White-Label PDF Dossier (`Cmd/Ctrl+P`) →**](https://allengoldon.github.io/previews/devsecops-compliance-dossier.html)<br>[**Workspace Guardian Pro ($29/$59)**](https://havsoul.gumroad.com/l/devpulse-mcp-openapi-guardian-pro) · [**OpsGuard Pack ($29–$79)**](https://havsoul.gumroad.com/l/opsguard-automation-pack) |
 
-This lightweight, pure-HTTP Apify Actor & MCP tool monitors **public OpenAPI 3.x / Swagger 2.0 specifications**, **GitHub Releases**, **RSS/Atom changelog feeds**, and **public HTML API changelog pages**, emitting deterministic, structured JSON diffs and severity alerts ready for **CI/CD gates**, **n8n / Make / Zapier workflows**, and **AI coding agents via MCP**.
+> **All-Access Bundle, Free Studio & CI Gate:** [**DevPulse All-Access Bundle ($99 Solo / $149 Team · Save 60%+)**](https://havsoul.gumroad.com/l/devpulse-all-access-bundle) · [**Free OpenAPI Diff Studio**](https://allengoldon.github.io/openapi-diff-studio/) · [**DevPulse AI-Ready PR Gate (GitHub Marketplace)**](https://github.com/marketplace/actions/devpulse-ai-ready-pr-gate) · [**GitHub Actions SARIF & OpenAPI PR Gate Guide**](https://allengoldon.github.io/guides/github-actions-sarif-openapi-dockerfile-pr-gate-guide.html)
+
+---
+
+## Live Sample Output (Real Engine JSON + `REPORT.md`)
+
+Running `api-changelog-breaking-monitor` resolves local OpenAPI `$ref` schemas and classifies removed endpoints, narrowed enums, auth changes, and removed 2xx response fields into structured JSON + Markdown alerts:
+
+```json
+{
+  "targetName": "Payment API OpenAPI",
+  "sourceType": "openapi",
+  "sourceUrl": "https://api.example.com/v2/openapi.json",
+  "severity": "BREAKING",
+  "changeCode": "RESPONSE_FIELD_REMOVED",
+  "pathOrId": "GET /v1/charges [response.data.legacy_fee]",
+  "title": "Response field 'data.legacy_fee' removed on GET /v1/charges",
+  "summary": "Consumers reading 'data.legacy_fee' (integer) from 2xx response will break.",
+  "matchedSignals": ["response_field_removed"],
+  "publishedAt": "2.0.0",
+  "link": "https://api.example.com/v2/openapi.json",
+  "isNew": true,
+  "detectedAt": "2026-12-06T07:00:00Z"
+}
+```
+
+Sample `REPORT.md` Digest Summary Table:
+
+| Target | Type | Status | Findings | Breaking | Security |
+| --- | --- | --- | ---: | ---: | ---: |
+| Payment API OpenAPI | `openapi` | `OK` | 3 | 2 | 0 |
+| Upstream SDK Releases | `github_releases` | `OK` | 2 | 0 | 1 |
+
+---
+
+## Quick Start: Zero-Install `uvx` & IDE MCP Setup
+
+Pure Python 3.9+ standard-library engine running in **256 MB RAM** with zero Playwright or third-party CLI dependencies.
+
+### 1. Run Immediately via `uvx` (Zero Clone)
+
+```bash
+# Start stdio MCP server directly from GitHub via uvx
+uvx --from git+https://github.com/allengoldon/api-changelog-breaking-monitor \
+  api-changelog-breaking-monitor-mcp
+
+# Or run a local CLI OpenAPI/changelog check from an input JSON file
+python3 -B -m src.main --input ./input.json --markdown --output ./out/diff.json
+```
+
+### 2. VS Code (`.vscode/mcp.json`)
+
+```json
+{
+  "servers": {
+    "api-changelog-breaking-monitor": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": [
+        "--from",
+        "git+https://github.com/allengoldon/api-changelog-breaking-monitor",
+        "api-changelog-breaking-monitor-mcp"
+      ]
+    }
+  }
+}
+```
+
+### 3. Claude Desktop / Cursor / Windsurf (`mcp.json`)
+
+```json
+{
+  "mcpServers": {
+    "api-changelog-breaking-monitor": {
+      "command": "uvx",
+      "args": [
+        "--from",
+        "git+https://github.com/allengoldon/api-changelog-breaking-monitor",
+        "api-changelog-breaking-monitor-mcp"
+      ]
+    }
+  }
+}
+```
+
+### 4. Hosted Cloud MCP (24×7 Scheduled Stateful Diffs)
+
+- **One-Click Cloud MCP:** [`https://mcp.apify.com/?actors=devpulse_labs/api-changelog-breaking-monitor`](https://mcp.apify.com/?actors=devpulse_labs/api-changelog-breaking-monitor)
+- **Apify Store Actor:** [`https://apify.com/devpulse_labs/api-changelog-breaking-monitor`](https://apify.com/devpulse_labs/api-changelog-breaking-monitor)
+
+---
+
+## Free CLI/MCP vs. Commercial White-Label Kit ($29–$59 / $99 Bundle)
+
+| Capability | Free Open-Source CLI & MCP (MIT) | [Workspace Guardian Pro ($29/$59)](https://havsoul.gumroad.com/l/devpulse-mcp-openapi-guardian-pro) / [OpsGuard Pack ($29–$79)](https://havsoul.gumroad.com/l/opsguard-automation-pack) | [DevPulse All-Access Bundle ($99 Solo / $149 Team)](https://havsoul.gumroad.com/l/devpulse-all-access-bundle) |
+| --- | :---: | :---: | :---: |
+| Semantic OpenAPI 3.x / Swagger 2.0 AST diff + Releases & RSS monitor | ✅ | ✅ | ✅ |
+| `uvx` Stdio MCP Server + Apify Cloud MCP integration | ✅ | ✅ | ✅ |
+| **VS Code / Cursor Live OpenAPI & Security Header Diagnostics + 24 MCP Presets** | — | ✅ | ✅ |
+| **8 Import-Ready n8n & Make OpsGuard Alert Blueprints (Slack/Webhook/Anti-Flap)** | — | ✅ | ✅ |
+| **White-Label Print/PDF Compliance Dossier Templates** ([Live Preview](https://allengoldon.github.io/previews/devsecops-compliance-dossier.html)) | — | ✅ | ✅ |
+| **All 10+ OpenAPI, DevSecOps, AI FinOps, GEO/SEO & MCP Starter Kits (Save 60%+)** | — | — | ✅ |
+| **Pricing Model** | Free (MIT) / Pay-Per-Event on Apify | **One-time purchase (Zero SaaS lock-in)** | **One-time purchase (All future v1.x updates)** |
 
 ---
 
 ## Why This Actor?
 
-- **Semantic OpenAPI & Swagger AST Diffing**: Resolves local `$ref` schemas and catches real consumer-breaking changes — removed endpoints/methods, newly required query/path/header/body fields, parameter type changes, narrowed enums, tightened auth requirements, removed 2xx response fields, and deprecations.
-- **Multi-Source Changelog Coverage**: Not every API publishes a clean OpenAPI spec. Track official RSS/Atom feeds (Stripe, Cloudflare, AWS, OpenAI), GitHub Releases JSON/Atom, and HTML changelog pages in one unified schema.
-- **Stateful Incremental Monitoring + Conditional GET (`ETag` / `304`)**: Stores compact snapshots in a named Apify Key-Value Store so scheduled hourly/daily runs only alert you on *new* changes while minimizing compute and bandwidth.
-- **Zero Headless Browser / High Speed**: Pure Python standard-library engine runs comfortably in **256 MB RAM** in seconds — no Playwright overhead, no brittle DOM scraping.
-- **CI/CD & AI Agent Ready**: Optional `failOnBreaking: true` CI gate, Markdown digest (`REPORT.md`), structured dataset items, and native MCP compatibility (both via Apify MCP Server `mcp.apify.com` and standalone local stdio MCP server).
+- **Semantic OpenAPI & Swagger AST Diffing:** Resolves local `$ref` schemas and catches real consumer-breaking changes — removed endpoints/methods, newly required query/path/header/body fields, parameter type changes, narrowed enums, tightened auth requirements, removed 2xx response fields, and deprecations.
+- **Multi-Source Changelog Coverage:** Track official RSS/Atom feeds (Stripe, Cloudflare, AWS, OpenAI), GitHub Releases JSON/Atom, and public HTML changelog pages in one unified schema.
+- **Stateful Incremental Monitoring + Conditional GET (`ETag` / `304`):** Stores compact snapshots in a named Apify Key-Value Store so scheduled hourly/daily runs only alert on *new* changes while minimizing compute and bandwidth.
+- **CI/CD & AI Agent Ready:** Optional `failOnBreaking: true` CI gate, Markdown digest (`REPORT.md`), structured dataset items, and native MCP compatibility (`diff_openapi_specs`, `check_api_changelogs`).
 
 ---
 
-## Input Example
+## Input Example & Pay-Per-Event (PPE) Pricing
 
 ```json
 {
@@ -52,58 +151,39 @@ This lightweight, pure-HTTP Apify Actor & MCP tool monitors **public OpenAPI 3.x
 }
 ```
 
----
-
-## Output Example (Dataset Item)
-
-```json
-{
-  "targetName": "Payment API OpenAPI",
-  "sourceType": "openapi",
-  "sourceUrl": "https://api.example.com/v2/openapi.json",
-  "severity": "BREAKING",
-  "changeCode": "RESPONSE_FIELD_REMOVED",
-  "pathOrId": "GET /v1/charges [response.data.legacy_fee]",
-  "title": "Response field 'data.legacy_fee' removed on GET /v1/charges",
-  "summary": "Consumers reading 'data.legacy_fee' (integer) from 2xx response will break.",
-  "matchedSignals": ["response_field_removed"],
-  "publishedAt": "2.0.0",
-  "link": "https://api.example.com/v2/openapi.json",
-  "isNew": true,
-  "detectedAt": "2026-12-06T07:00:00Z"
-}
-```
-
----
-
-## Pay-Per-Event (PPE) Pricing
-
 | Event | Trigger | Recommended Price |
-|---|---|---:|
+| --- | --- | ---: |
 | `apify-actor-start` | Once per Actor run | `$0.005` |
 | `openapi-spec-diff` | Per OpenAPI/Swagger spec checked | `$0.010` |
 | `changelog-target-checked` | Per RSS/Atom, GitHub Release, or HTML changelog checked | `$0.005` |
 | `breaking-change-alert` | Per newly detected `BREAKING` or `SECURITY` finding | `$0.002` |
 
----
+### Exposed MCP Tools
 
-## MCP Integration
-
-### Option A: Hosted on Apify MCP Server
-Once published to Apify Store, connect any MCP client (Claude Desktop, Cursor, Windsurf, Antigravity) to `https://mcp.apify.com` with this Actor enabled.
-
-### Option B: Local Zero-Dependency MCP Server (stdio)
-```bash
-python3 -m src.mcp_server
-```
-Exposes two tools:
-- `diff_openapi_specs`
-- `check_api_changelogs`
+- `diff_openapi_specs`: Semantically diff two OpenAPI 3.x / Swagger 2.0 JSON specifications (URL or inline) and classify breaking changes, deprecations, and additions.
+- `check_api_changelogs`: Inspect public RSS/Atom feeds, GitHub Releases, or HTML API changelogs and classify entries into `BREAKING`, `SECURITY`, `DEPRECATION`, `CHANGED`, or `ADDED`.
 
 ---
 
 ## Compliance & Data Ethics
 
-- Accesses **only user-configured public HTTP(S) documentation, OpenAPI specs, and official public feeds**.
-- Built-in SSRF protection blocks loopback, link-local, metadata, and RFC1918 private network addresses.
-- Performs **zero authentication bypass, zero CAPTCHA bypass, and zero personal data (PII) harvesting**.
+- Accesses **only user-configured official public HTTP(S) documentation, OpenAPI specs, and public feeds**.
+- Built-in SSRF protection blocks loopback, link-local, cloud-metadata, and RFC 1918 private network addresses.
+- Performs **zero authentication bypass and zero personal data (PII) collection**.
+
+---
+
+## Testing
+
+```bash
+python3 -B -m unittest discover -s tests -v
+```
+
+---
+
+## Upgrade to IDE Diagnostics, n8n/Make Alerts, CI/CD PR Gates & 24×7 Hosted MCP
+
+- **Vertical Toolkits:** [**DevPulse MCP & OpenAPI Guardian Pro ($29 Solo / $59 Team)**](https://havsoul.gumroad.com/l/devpulse-mcp-openapi-guardian-pro) (VS Code/Cursor OpenAPI diff diagnostics + 24 MCP presets) and [**OpsGuard Automation Pack ($29–$79)**](https://havsoul.gumroad.com/l/opsguard-automation-pack) (8 import-ready n8n & Make alert blueprints) · [**Live White-Label Dossier Preview (`Cmd/Ctrl+P` → PDF)**](https://allengoldon.github.io/previews/devsecops-compliance-dossier.html).
+- **Full 10-in-1 Engineering, OpenAPI, FinOps & DevSecOps Suite (Save 60%+):** Unlock the [**DevPulse All-Access Bundle ($99 Solo / $149 Team)**](https://havsoul.gumroad.com/l/devpulse-all-access-bundle).
+- **Automated GitHub CI/CD PR Blocking Gate:** Install [**DevPulse AI-Ready PR Gate (GitHub Marketplace)**](https://github.com/marketplace/actions/devpulse-ai-ready-pr-gate) (`uses: allengoldon/devpulse-ai-ready-pr-gate@v1` · [Source](https://github.com/allengoldon/devpulse-ai-ready-pr-gate)) or test OpenAPI diffs in-browser at [**OpenAPI Diff Studio**](https://allengoldon.github.io/openapi-diff-studio/).
+- **24×7 Hosted Cloud MCP & Apify Store:** Run stateful scheduled OpenAPI & changelog monitors on [Apify Store (`devpulse_labs/api-changelog-breaking-monitor`)](https://apify.com/devpulse_labs/api-changelog-breaking-monitor) or wire Claude Desktop, Cursor, and Windsurf directly to [`https://mcp.apify.com/?actors=devpulse_labs/api-changelog-breaking-monitor`](https://mcp.apify.com/?actors=devpulse_labs/api-changelog-breaking-monitor) · [GitHub Source](https://github.com/allengoldon/api-changelog-breaking-monitor).
