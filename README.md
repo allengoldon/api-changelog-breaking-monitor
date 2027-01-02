@@ -1,5 +1,7 @@
 # API Changelog & Breaking-Change Monitor (OpenAPI + Releases + MCP)
 
+[![MCP Registry](https://img.shields.io/badge/MCP_Registry-io.github.allengoldon%2Fapi--changelog--breaking--monitor-0ea5e9)](https://github.com/allengoldon/api-changelog-breaking-monitor) [![Glama MCP](https://img.shields.io/badge/Glama-MCP_Ready-10b981)](https://glama.ai/mcp/servers) [![Cline Install](https://img.shields.io/badge/Cline-llms--install.md-6366f1)](./llms-install.md) [![Hosted HTTP MCP](https://img.shields.io/badge/Apify_Standby-%2Fmcp_Streamable_HTTP-f59e0b)](https://mcp.apify.com/?actors=devpulse_labs/api-changelog-breaking-monitor) [![License: MIT](https://img.shields.io/badge/License-MIT-slate)](./LICENSE)
+
 **Catch breaking changes across public OpenAPI 3.x / Swagger 2.0 specs, GitHub Releases, and RSS/Atom changelogs with ETag/304 caching and CI/CD alerts before production breaks — zero headless browser, zero API keys.**
 
 | ☁️ Try Hosted Cloud MCP (24×7) | ⚡ Run Zero-Install via `uvx` | 📄 White-Label Dossier & Commercial Kit |
@@ -28,7 +30,7 @@ Running `api-changelog-breaking-monitor` resolves local OpenAPI `$ref` schemas a
   "publishedAt": "2.0.0",
   "link": "https://api.example.com/v2/openapi.json",
   "isNew": true,
-  "detectedAt": "2026-12-06T07:00:00Z"
+  "detectedAt": "2027-01-02T07:00:00Z"
 }
 ```
 
@@ -56,7 +58,17 @@ uvx --from git+https://github.com/allengoldon/api-changelog-breaking-monitor \
 python3 -B -m src.main --input ./input.json --markdown --output ./out/diff.json
 ```
 
-### 2. VS Code (`.vscode/mcp.json`)
+### 2. Claude Code CLI (One-Command Setup — Local `uvx` or Hosted HTTP)
+
+```bash
+# Option A: Zero-clone local stdio via uvx (no API key required)
+claude mcp add api-changelog-breaking-monitor -- uvx --from git+https://github.com/allengoldon/api-changelog-breaking-monitor api-changelog-breaking-monitor --mcp
+
+# Option B: Direct Apify Hosted Streamable HTTP MCP (24x7 Standby)
+claude mcp add --transport http api-changelog-breaking-monitor "https://mcp.apify.com/?actors=devpulse_labs/api-changelog-breaking-monitor"
+```
+
+### 3. VS Code (`.vscode/mcp.json`)
 
 ```json
 {
@@ -67,14 +79,17 @@ python3 -B -m src.main --input ./input.json --markdown --output ./out/diff.json
       "args": [
         "--from",
         "git+https://github.com/allengoldon/api-changelog-breaking-monitor",
-        "api-changelog-breaking-monitor-mcp"
+        "api-changelog-breaking-monitor",
+        "--mcp"
       ]
     }
   }
 }
 ```
 
-### 3. Claude Desktop / Cursor / Windsurf (`mcp.json`)
+### 4. Claude Desktop, Cursor, Windsurf & Cline (`mcpServers`)
+
+Paste into **`claude_desktop_config.json`** (Claude Desktop), **`.cursor/mcp.json`** (Cursor), **`~/.codeium/windsurf/mcp_config.json`** (Windsurf), or **`cline_mcp_settings.json`** (Cline — see also AI auto-install guide [`llms-install.md`](./llms-install.md)):
 
 ```json
 {
@@ -84,18 +99,20 @@ python3 -B -m src.main --input ./input.json --markdown --output ./out/diff.json
       "args": [
         "--from",
         "git+https://github.com/allengoldon/api-changelog-breaking-monitor",
-        "api-changelog-breaking-monitor-mcp"
+        "api-changelog-breaking-monitor",
+        "--mcp"
       ]
     }
   }
 }
 ```
 
-### 4. Hosted Cloud MCP (24×7 Scheduled Stateful Diffs)
+### 5. Hosted Streamable JSON-RPC 2.0 HTTP Mode (`/mcp` & `/healthz`)
 
-- **One-Click Cloud MCP:** [`https://mcp.apify.com/?actors=devpulse_labs/api-changelog-breaking-monitor`](https://mcp.apify.com/?actors=devpulse_labs/api-changelog-breaking-monitor)
+- **One-Click Cloud MCP (Apify Standby / Smithery Direct-Connect):** [`https://mcp.apify.com/?actors=devpulse_labs/api-changelog-breaking-monitor`](https://mcp.apify.com/?actors=devpulse_labs/api-changelog-breaking-monitor)
 - **Apify Store Actor:** [`https://apify.com/devpulse_labs/api-changelog-breaking-monitor`](https://apify.com/devpulse_labs/api-changelog-breaking-monitor)
-
+- **Local Self-Hosted HTTP MCP:** `python3 -B -m src.main --mcp-http --http-host 127.0.0.1 --http-port 8080`
+- **Cline AI Agent Auto-Install Spec & 400×400 Marketplace Icon:** [`llms-install.md`](./llms-install.md) · [`assets/icon-400.png`](./assets/icon-400.png)
 ---
 
 ## Free CLI/MCP vs. Commercial White-Label Kit ($29–$59 / $99 Bundle)

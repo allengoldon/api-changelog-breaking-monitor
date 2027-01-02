@@ -31,12 +31,13 @@ classifiers = [
   "Programming Language :: Python :: 3.10",
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
   "Topic :: Software Development :: Quality Assurance"
 ]
 dependencies = []
 
 [project.optional-dependencies]
-apify = ["apify>=2.0.0,<4.0.0"]
+apify = ["apify>=2.0.0,<5.0.0"]
 
 [project.urls]
 Homepage = "https://github.com/allengoldon/api-changelog-breaking-monitor"

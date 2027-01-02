@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import json
 import sys
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
 
 from .engine import render_markdown_report, run_monitor
@@ -160,6 +161,84 @@ async def handle_mcp_request(
         "id": req_id,
         "error": {"code": -32601, "message": f"Method not found: {method}"},
     }
+
+
+def make_mcp_http_server(
+    host: str = "127.0.0.1",
+    port: int = 8080,
+) -> ThreadingHTTPServer:
+    """Create a Hosted/Streamable JSON-RPC 2.0 HTTP server wrapping handle_mcp_request."""
+
+    class _McpHttpHandler(BaseHTTPRequestHandler):
+        def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
+            return
+
+        def _send_json(self, status: int, payload: Any) -> None:
+            body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def do_GET(self) -> None:  # noqa: N802
+            if self.path in ("/", "/health", "/healthz"):
+                self._send_json(
+                    200,
+                    {
+                        "status": "ok",
+                        "server": SERVER_INFO["name"],
+                        "version": SERVER_INFO["version"],
+                        "mcp_endpoint": "/mcp",
+                    },
+                )
+                return
+            self._send_json(404, {"error": "Not found"})
+
+        def do_POST(self) -> None:  # noqa: N802
+            if self.path not in ("/mcp", "/"):
+                self._send_json(404, {"error": "Not found"})
+                return
+            try:
+                length = int(self.headers.get("Content-Length", "0"))
+            except ValueError:
+                self._send_json(400, {"error": "Invalid Content-Length"})
+                return
+            if length <= 0 or length > 1_048_576:
+                self._send_json(400, {"error": "Invalid request body size"})
+                return
+            raw = self.rfile.read(length)
+            try:
+                req_obj = json.loads(raw.decode("utf-8"))
+            except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+                self._send_json(
+                    400,
+                    {
+                        "jsonrpc": "2.0",
+                        "id": None,
+                        "error": {"code": -32700, "message": f"Parse error: {exc}"},
+                    },
+                )
+                return
+            resp = asyncio.run(handle_mcp_request(req_obj))
+            if resp is None:
+                self.send_response(204)
+                self.end_headers()
+                return
+            self._send_json(200, resp)
+
+    return ThreadingHTTPServer((host, port), _McpHttpHandler)
+
+
+def run_mcp_http(host: str = "127.0.0.1", port: int = 8080) -> int:
+    httpd = make_mcp_http_server(host=host, port=port)
+    try:
+        httpd.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        httpd.server_close()
+    return 0
 
 
 def serve_stdio() -> int:

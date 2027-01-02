@@ -23,5 +23,6 @@
     "DEVELOPER_TOOLS",
     "AUTOMATION",
     "AI"
-  ]
+  ],
+  "webServerMcpPath": "/mcp"
 }

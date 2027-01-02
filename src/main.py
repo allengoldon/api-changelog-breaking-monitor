@@ -5,12 +5,14 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import os
 import sys
 from pathlib import Path
 from typing import Any
 
 from .billing import BillingMeter
 from .engine import MemoryStateStore, render_markdown_report, run_monitor
+from .mcp_server import run_mcp_http, serve_stdio
 from .models import MonitorConfig
 
 
@@ -42,6 +44,14 @@ async def run_apify_actor() -> int:
     from apify import Actor  # type: ignore[import-not-found]
 
     async with Actor:
+        if os.environ.get("APIFY_META_ORIGIN", "").strip().upper() == "STANDBY":
+            standby_port = int(os.environ.get("ACTOR_STANDBY_PORT", "8080"))
+            Actor.log.info(
+                f"Starting API Changelog Breaking Monitor Hosted MCP HTTP server on 0.0.0.0:{standby_port}"
+            )
+            await asyncio.to_thread(run_mcp_http, "0.0.0.0", standby_port)
+            return 0
+
         raw_input = await Actor.get_input() or {}
         config = MonitorConfig.from_input(raw_input)
 
@@ -99,19 +109,17 @@ def main() -> int:
     parser.add_argument("--markdown", action="store_true", help="Print Markdown digest instead of JSON")
     parser.add_argument("--allow-private-urls", action="store_true", help="Allow localhost URLs for local testing")
     parser.add_argument("--mcp", action="store_true", help="Run as a JSON-RPC 2.0 stdio MCP server")
+    parser.add_argument("--mcp-http", action="store_true", help="Run as a Hosted JSON-RPC 2.0 HTTP MCP server")
+    parser.add_argument("--http-host", type=str, default="127.0.0.1", help="Bind host for --mcp-http mode")
+    parser.add_argument("--http-port", type=int, default=8080, help="Bind port for --mcp-http mode")
     args = parser.parse_args()
 
     if args.mcp:
-        from .mcp_server import serve_stdio
-
         return serve_stdio()
+    if args.mcp_http:
+        return run_mcp_http(host=args.http_host, port=args.http_port)
     if args.input:
         return asyncio.run(run_local_cli(args))
-    try:
-        import apify  # noqa: F401  # type: ignore[import-not-found]
-    except ImportError:
-        parser.print_help()
-        return 2
     return asyncio.run(run_apify_actor())
 
 
